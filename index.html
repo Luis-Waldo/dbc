@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Luis Waldo — (LW)</title>
+<meta name="description" content="Luis Waldo · Analytics · Marketing Analytics · Investment">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0b1220;
+    --panel:#121b2b;
+    --line:#26334a;
+    --gold:#d3ad4e;
+    --gold-dim:#7a6a3d;
+    --green:#25a06d;
+    --red:#c1584f;
+    --fg:#eef1f5;
+    --fg-dim:#8b96ab;
+    --serif:'Fraunces', serif;
+    --mono:'IBM Plex Mono', ui-monospace, monospace;
+    --sans:'Manrope', sans-serif;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html,body{
+    background:var(--navy);
+    color:var(--fg);
+    font-family:var(--sans);
+    min-height:100%;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  canvas#market{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+    opacity:0.85;
+  }
+
+  .fade-edge{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(211,173,78,0.05), transparent 55%),
+      linear-gradient(180deg, var(--navy) 0%, rgba(11,18,32,0.35) 18%, rgba(11,18,32,0.35) 82%, var(--navy) 100%);
+  }
+
+  /* ---------- TICKER TAPE ---------- */
+  .ticker{
+    position:sticky;
+    top:0;
+    z-index:10;
+    width:100%;
+    overflow:hidden;
+    background:var(--panel);
+    border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+  .ticker-track{
+    display:inline-block;
+    padding:8px 0;
+    animation:scrollTicker 26s linear infinite;
+  }
+  .ticker-track span{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.04em;
+    color:var(--fg-dim);
+    margin-right:28px;
+  }
+  .ticker-track span.up{color:var(--green);}
+  .ticker-track span.up::before{content:'▲ '; }
+  @keyframes scrollTicker{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+  }
+
+  /* ---------- CINEMATIC INTRO ---------- */
+  #boot{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    background:#05080e;
+    overflow:hidden;
+    cursor:pointer;
+    transition:opacity 0.7s ease, visibility 0.7s ease;
+  }
+  #boot.hide{opacity:0; visibility:hidden; pointer-events:none;}
+
+  #boot::after{
+    /* film vignette */
+    content:'';
+    position:absolute;
+    inset:0;
+    z-index:5;
+    pointer-events:none;
+    background:radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0,0,0,0.75) 100%);
+  }
+
+  .boot-rows{
+    position:absolute;
+    inset:0;
+    z-index:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-evenly;
+  }
+  .boot-row{
+    white-space:nowrap;
+    font-family:var(--mono);
+    letter-spacing:0.05em;
+    display:inline-block;
+    animation-timing-function:linear;
+    animation-iteration-count:infinite;
+    opacity:0;
+    animation-name:boot-row-in, scrollTicker;
+    animation-duration:0.8s, var(--dur, 22s);
+    animation-fill-mode:forwards, none;
+    animation-delay:var(--delay, 0s), 0s;
+  }
+  @keyframes boot-row-in{to{opacity:var(--op,0.3);}}
+  .boot-row span{margin-right:34px;}
+  .boot-row .up{color:var(--green);}
+  .boot-row .down{color:var(--red);}
+  .boot-row .dim{color:var(--fg-dim);}
+  .boot-row .gold{color:var(--gold);}
+
+  .boot-stage{
+    position:relative;
+    z-index:6;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:0;
+  }
+
+  .boot-chart-wrap{
+    width:min(520px, 84vw);
+    height:clamp(120px,26vw,190px);
+    opacity:0;
+    transform:scale(0.94);
+    animation:chartIn 1s ease forwards;
+    animation-delay:0.15s;
+    filter:drop-shadow(0 0 18px rgba(37,160,109,0.25));
+  }
+  @keyframes chartIn{to{opacity:1; transform:scale(1);}}
+
+  .boot-title-wrap{
+    margin-top:clamp(10px,3vw,22px);
+    text-align:center;
+  }
+  .boot-eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    color:var(--gold);
+    opacity:0;
+    animation:fadeUp 0.6s ease forwards;
+    animation-delay:1.1s;
+  }
+  .boot-title{
+    margin-top:10px;
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(40px, 11vw, 76px);
+    letter-spacing:0.01em;
+    line-height:1;
+  }
+  .boot-title .ch{
+    display:inline-block;
+    opacity:0;
+    transform:translateY(18px);
+    animation:fadeUp 0.55s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .boot-title .sp{display:inline-block; width:0.28em;}
+  @keyframes fadeUp{to{opacity:1; transform:translateY(0);}}
+
+  .boot-tag{
+    margin-top:14px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.08em;
+    color:var(--fg-dim);
+    opacity:0;
+    animation:fadeUp 0.6s ease forwards;
+    animation-delay:1.9s;
+  }
+  .boot-tag b{color:var(--gold); font-weight:600;}
+
+  .boot-skip{
+    position:absolute;
+    bottom:26px;
+    left:0; right:0;
+    text-align:center;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--fg-dim);
+    opacity:0;
+    animation:fadeUp 0.6s ease forwards;
+    animation-delay:2.3s;
+  }
+  .boot-skip .pulse{
+    display:inline-block;
+    width:5px; height:5px;
+    border-radius:50%;
+    background:var(--gold);
+    margin-right:7px;
+    animation:pulse2 1.6s ease-in-out infinite;
+  }
+
+  .boot-flash{
+    position:absolute;
+    inset:0;
+    z-index:8;
+    background:var(--gold);
+    opacity:0;
+    pointer-events:none;
+  }
+  .boot-flash.go{animation:flashOut 0.5s ease forwards;}
+  @keyframes flashOut{0%{opacity:0.7;}100%{opacity:0;}}
+
+  /* ---------- LAYOUT ---------- */
+  main{
+    position:relative;
+    z-index:3;
+    max-width:440px;
+    margin:0 auto;
+    padding:44px 20px 44px;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .id-block{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    opacity:0;
+    transform:translateY(10px);
+    animation:rise 0.6s ease forwards;
+    animation-delay:0.1s;
+  }
+  @keyframes rise{to{opacity:1; transform:translateY(0);}}
+
+  .avatar-wrap{
+    position:relative;
+    width:108px;
+    height:108px;
+    margin-bottom:18px;
+    padding:5px;
+    border:1px solid var(--gold-dim);
+    border-radius:50%;
+  }
+  .avatar-wrap::before{
+    content:'';
+    position:absolute;
+    inset:-7px;
+    border:1px solid var(--line);
+    border-radius:50%;
+  }
+  .avatar{
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    background:var(--panel);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+  .avatar svg{width:52%; height:52%; color:var(--gold); opacity:0.85;}
+  .avatar img{width:100%; height:100%; object-fit:cover; display:none;}
+
+  .name-row{
+    display:flex;
+    align-items:baseline;
+    gap:9px;
+  }
+  .name{
+    font-family:var(--serif);
+    font-size:27px;
+    font-weight:600;
+    letter-spacing:0.005em;
+  }
+  .ticker-tag{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--gold);
+    border:1px solid var(--gold-dim);
+    padding:2px 6px;
+    border-radius:4px;
+  }
+  .role{
+    margin-top:7px;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--fg-dim);
+  }
+
+  .statement{
+    margin-top:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .statement span.word{
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:600;
+    font-size:clamp(17px, 4.6vw, 21px);
+    letter-spacing:0.01em;
+    color:var(--fg);
+  }
+  .statement span.word.w1{color:var(--gold);}
+  .statement span.word.w3{color:var(--green);}
+  .statement .sep{
+    width:4px; height:4px;
+    border-radius:50%;
+    background:var(--gold-dim);
+    flex:0 0 auto;
+  }
+
+  .status-pill{
+    margin-top:16px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:6px 12px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    background:var(--panel);
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:0.06em;
+    color:var(--green);
+  }
+  .status-pill .dot{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 8px var(--green);
+    animation:pulse2 2s ease-in-out infinite;
+  }
+  @keyframes pulse2{0%,100%{opacity:1;}50%{opacity:0.35;}}
+
+  /* ---------- LINK / HOLDINGS CARDS ---------- */
+  .links{
+    margin-top:32px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .card{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:15px 16px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    text-decoration:none;
+    color:var(--fg);
+    opacity:0;
+    transform:translateY(10px);
+    animation:rise 0.55s ease forwards;
+    -webkit-tap-highlight-color:transparent;
+    transition:border-color 0.2s ease, transform 0.12s ease;
+  }
+  .card:nth-child(1){animation-delay:0.22s;}
+  .card:nth-child(2){animation-delay:0.3s;}
+  .card:nth-child(3){animation-delay:0.38s;}
+  .card:active{transform:scale(0.98);}
+  .card:hover{border-color:var(--gold-dim);}
+
+  .card-icon{
+    flex:0 0 auto;
+    width:38px; height:38px;
+    border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(211,173,78,0.08);
+    border:1px solid var(--line);
+  }
+  .card-icon svg{width:17px; height:17px; color:var(--gold);}
+
+  .card-body{flex:1; min-width:0;}
+  .card-label{
+    font-family:var(--mono);
+    font-size:9.5px;
+    letter-spacing:0.08em;
+    color:var(--fg-dim);
+    text-transform:uppercase;
+  }
+  .card-value{
+    font-size:14px;
+    font-weight:600;
+    margin-top:2px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .candle-spark{
+    flex:0 0 auto;
+    display:flex;
+    align-items:flex-end;
+    gap:2.5px;
+    height:24px;
+  }
+  .candle-spark i{
+    display:block;
+    width:4px;
+    border-radius:1px;
+    background:var(--green);
+    height:0;
+    animation:growMini 0.9s ease forwards;
+  }
+  .candle-spark i:nth-child(3n){background:var(--red);}
+  .card:nth-child(1) .candle-spark i{animation-delay:0.6s;}
+  .card:nth-child(2) .candle-spark i{animation-delay:0.68s;}
+  .card:nth-child(3) .candle-spark i{animation-delay:0.76s;}
+  .candle-spark i:nth-child(1){--h:9px;}
+  .candle-spark i:nth-child(2){--h:16px;}
+  .candle-spark i:nth-child(3){--h:11px;}
+  .candle-spark i:nth-child(4){--h:20px;}
+  .candle-spark i:nth-child(5){--h:14px;}
+  @keyframes growMini{to{height:var(--h);}}
+
+  /* ---------- PORTFOLIO (holdings sheet) ---------- */
+  .section-title{
+    margin-top:34px;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:0.12em;
+    color:var(--fg-dim);
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    opacity:0;
+    animation:rise 0.55s ease forwards;
+    animation-delay:0.42s;
+  }
+  .section-title::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+
+  .holdings{
+    margin-top:12px;
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+  }
+
+  .holding{
+    position:relative;
+    padding:14px 15px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--panel);
+    text-decoration:none;
+    color:var(--fg);
+    display:block;
+    opacity:0;
+    transform:translateY(10px);
+    animation:rise 0.55s ease forwards;
+    transition:border-color 0.2s ease, transform 0.12s ease;
+  }
+  .holding:nth-child(1){animation-delay:0.5s;}
+  .holding:nth-child(2){animation-delay:0.58s;}
+  .holding:nth-child(3){animation-delay:0.66s;}
+  .holding:active{transform:scale(0.98);}
+  .holding:hover{border-color:var(--gold-dim);}
+
+  .holding-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:10px;
+  }
+  .holding-name{font-size:14.5px; font-weight:600;}
+  .holding-change{
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:600;
+    color:var(--green);
+    white-space:nowrap;
+  }
+  .holding-desc{
+    margin-top:6px;
+    font-size:12.5px;
+    color:var(--fg-dim);
+    line-height:1.5;
+  }
+  .holding-bar{
+    margin-top:11px;
+    height:3px;
+    border-radius:2px;
+    background:var(--line);
+    overflow:hidden;
+  }
+  .holding-bar-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--gold), var(--green));
+    width:0%;
+    animation:fillBar 1.1s ease forwards;
+  }
+  .holding:nth-child(1) .holding-bar-fill{animation-delay:0.7s; --w:88%;}
+  .holding:nth-child(2) .holding-bar-fill{animation-delay:0.78s; --w:74%;}
+  .holding:nth-child(3) .holding-bar-fill{animation-delay:0.86s; --w:81%;}
+  @keyframes fillBar{to{width:var(--w);}}
+
+  footer{
+    margin-top:38px;
+    text-align:center;
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--fg-dim);
+    letter-spacing:0.03em;
+    opacity:0;
+    animation:rise 0.55s ease forwards;
+    animation-delay:0.92s;
+  }
+
+  @media (max-width:360px){
+    .name{font-size:22px;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="market"></canvas>
+<div class="fade-edge"></div>
+
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="up">MARKETING ANALYTICS</span>
+    <span>INVESTMENT RESEARCH</span>
+    <span class="up">DATA STRATEGY</span>
+    <span>PORTFOLIO GROWTH</span>
+    <span class="up">CONSUMER INSIGHTS</span>
+    <span>PERFORMANCE MARKETING</span>
+    <span class="up">MARKETING ANALYTICS</span>
+    <span>INVESTMENT RESEARCH</span>
+    <span class="up">DATA STRATEGY</span>
+    <span>PORTFOLIO GROWTH</span>
+    <span class="up">CONSUMER INSIGHTS</span>
+    <span>PERFORMANCE MARKETING</span>
+  </div>
+</div>
+
+<!-- CINEMATIC INTRO -->
+<div id="boot">
+  <div class="boot-rows" id="bootRows"></div>
+
+  <div class="boot-stage">
+    <div class="boot-chart-wrap">
+      <canvas id="bootChart"></canvas>
+    </div>
+    <div class="boot-title-wrap">
+      <div class="boot-title" id="bootTitle"></div>
+    </div>
+  </div>
+
+  <div class="boot-skip"><span class="pulse"></span>Tap to continue</div>
+  <div class="boot-flash" id="bootFlash"></div>
+</div>
+
+<main>
+  <div class="id-block">
+    <div class="avatar-wrap">
+      <div class="avatar">
+        <img src="headshot.jpg" alt="Luis Waldo" style="display:block;">
+      </div>
+    </div>
+    <div class="name-row">
+      <div class="name">Luis Waldo</div>
+      <div class="ticker-tag">LW</div>
+    </div>
+    <div class="role"><!-- Replace with Luis's title --> Analytics · Marketing Analytics · Investment</div>
+    <div class="statement">
+      <span class="word w1">Data</span><span class="sep"></span><span class="word w2">Transformation</span><span class="sep"></span><span class="word w3">Value</span>
+    </div>
+    <div class="status-pill"><span class="dot"></span>MARKET OPEN — AVAILABLE TO CONNECT</div>
+  </div>
+
+  <nav class="links">
+    <a class="card" href="https://www.linkedin.com/in/luisalfredowaldo/" target="_blank" rel="noopener">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5A2.5 2.5 0 1 1 5 8.5a2.5 2.5 0 0 1-.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-.95 1.83-1.95 3.77-1.95 4.03 0 4.78 2.5 4.78 5.75V21h-4v-5.6c0-1.34-.02-3.05-1.86-3.05-1.87 0-2.16 1.44-2.16 2.95V21H9z"/></svg>
+      </div>
+      <div class="card-body">
+        <div class="card-label">LinkedIn</div>
+        <div class="card-value">Connect with Luis</div>
+      </div>
+      <div class="candle-spark"><i></i><i></i><i></i><i></i><i></i></div>
+    </a>
+
+    <a class="card" href="mailto:luwaldo@gmail.com">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h18v12H3z"></path><path d="M3 7l9 6 9-6"></path></svg>
+      </div>
+      <div class="card-body">
+        <div class="card-label">Email</div>
+        <div class="card-value">luwaldo@gmail.com</div>
+      </div>
+      <div class="candle-spark"><i></i><i></i><i></i><i></i><i></i></div>
+    </a>
+
+    <a class="card" href="#portfolio">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"></path></svg>
+      </div>
+      <div class="card-body">
+        <div class="card-label">Portfolio</div>
+        <div class="card-value">View case studies below</div>
+      </div>
+      <div class="candle-spark"><i></i><i></i><i></i><i></i><i></i></div>
+    </a>
+  </nav>
+
+  <div class="section-title" id="portfolio">Portfolio</div>
+  <div class="holdings">
+    <a class="holding" href="#" target="_blank" rel="noopener">
+      <div class="holding-top">
+        <span class="holding-name">Case Study One</span>
+        <span class="holding-change">+ Impact</span>
+      </div>
+      <div class="holding-desc">One or two sentences on the project, the approach, and the result.</div>
+      <div class="holding-bar"><div class="holding-bar-fill"></div></div>
+    </a>
+
+    <a class="holding" href="#" target="_blank" rel="noopener">
+      <div class="holding-top">
+        <span class="holding-name">Case Study Two</span>
+        <span class="holding-change">+ Impact</span>
+      </div>
+      <div class="holding-desc">One or two sentences on the project, the approach, and the result.</div>
+      <div class="holding-bar"><div class="holding-bar-fill"></div></div>
+    </a>
+
+    <a class="holding" href="#" target="_blank" rel="noopener">
+      <div class="holding-top">
+        <span class="holding-name">Case Study Three</span>
+        <span class="holding-change">+ Impact</span>
+      </div>
+      <div class="holding-desc">One or two sentences on the project, the approach, and the result.</div>
+      <div class="holding-bar"><div class="holding-bar-fill"></div></div>
+    </a>
+  </div>
+
+  <footer>Luis Waldo · Digital Business Card</footer>
+</main>
+
+<script>
+/* ---------------- CINEMATIC INTRO ---------------- */
+(function(){
+  var boot = document.getElementById('boot');
+  var flash = document.getElementById('bootFlash');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var closed = false;
+
+  function closeBoot(cinematic){
+    if(closed) return;
+    closed = true;
+    if(cinematic){ flash.classList.add('go'); }
+    boot.classList.add('hide');
+    setTimeout(function(){ if(boot && boot.parentNode) boot.parentNode.removeChild(boot); }, 750);
+  }
+
+  // tap/click anywhere skips the intro early
+  boot.addEventListener('click', function(){ closeBoot(true); });
+
+  if(reduced){
+    // minimal, respectful of motion preference: quick fade, no animated build-up
+    setTimeout(function(){ closeBoot(false); }, 500);
+    return;
+  }
+
+  /* -- background data rows -- */
+  var rowsWrap = document.getElementById('bootRows');
+  var rowTemplates = [
+    {op:0.16, dur:34, delay:0, cls:'dim', items:['LW 128.40 ▲','SPX 5,482.10 ▲','MARKETING ANALYTICS','DXY 104.2 ▼','PORTFOLIO GROWTH +12.4%']},
+    {op:0.22, dur:26, delay:0.1, cls:'gold', items:['INVESTMENT RESEARCH','LW VOL 2.4M','DATA STRATEGY','CONSUMER INSIGHTS ▲','YIELD 4.18% ▼']},
+    {op:0.14, dur:40, delay:0.2, cls:'dim', items:['Q3 ATTRIBUTION +18%','LW 129.10 ▲','PERFORMANCE MARKETING','ROAS 3.6x ▲','LTV:CAC 4.1']},
+    {op:0.20, dur:30, delay:0.3, cls:'green up', items:['LW 130.85 ▲ 2.4%','CAMPAIGN LIFT +9%','PORTFOLIO REBALANCED','FORECAST ACCURACY 94%']},
+    {op:0.13, dur:36, delay:0.4, cls:'dim', items:['LW 128.75 ▲','FORECAST ACCURACY 96%','ANALYTICS · MARKETING · INVESTMENT','CAMPAIGN LIFT +11%']}
+  ];
+  rowTemplates.forEach(function(r){
+    var row = document.createElement('div');
+    row.className = 'boot-row';
+    row.style.setProperty('--op', r.op);
+    row.style.setProperty('--dur', r.dur + 's');
+    row.style.setProperty('--delay', r.delay + 's');
+    var frag = (r.items.concat(r.items)).map(function(txt){
+      var extra = /▲/.test(txt) ? ' up' : (/▼/.test(txt) ? ' down' : '');
+      return '<span class="' + r.cls + extra + '">' + txt + '</span>';
+    }).join('');
+    row.innerHTML = frag;
+    rowsWrap.appendChild(row);
+  });
+
+  /* -- title, letter by letter -- */
+  var titleEl = document.getElementById('bootTitle');
+  var titleText = 'Luis Waldo';
+  var delay = 0;
+  titleText.split('').forEach(function(ch){
+    var span = document.createElement('span');
+    if(ch === ' '){
+      span.className = 'sp';
+    } else {
+      span.className = 'ch';
+      span.style.animationDelay = (1.25 + delay) + 's';
+      delay += 0.045;
+    }
+    span.textContent = ch === ' ' ? '' : ch;
+    titleEl.appendChild(span);
+  });
+
+  /* -- dramatic chart draw -- */
+  var canvas = document.getElementById('bootChart');
+  var ctx = canvas.getContext('2d');
+  var cw, ch;
+  function sizeCanvas(){
+    var rect = canvas.parentElement.getBoundingClientRect();
+    cw = canvas.width = rect.width * devicePixelRatio;
+    ch = canvas.height = rect.height * devicePixelRatio;
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
+  }
+  sizeCanvas();
+  window.addEventListener('resize', sizeCanvas);
+
+  // generate a single dramatic upward path
+  var points = [];
+  var n = 40;
+  var y = ch * 0.72;
+  for(var i=0;i<=n;i++){
+    var progress = i/n;
+    var drift = -Math.sin(progress*Math.PI*0.5) * (ch*0.5);
+    var noise = (Math.random()-0.5) * ch * 0.05;
+    y = ch*0.72 + drift + noise;
+    y = Math.max(ch*0.08, Math.min(ch*0.88, y));
+    points.push({x: progress*cw, y: y});
+  }
+
+  var start = null;
+  var drawDur = 1700; // ms
+
+  function animateChart(ts){
+    if(!start) start = ts;
+    var elapsed = ts - start;
+    var frac = Math.min(1, elapsed / drawDur);
+    var count = Math.max(2, Math.floor(frac * points.length));
+
+    ctx.clearRect(0,0,cw,ch);
+
+    // faint gridlines
+    ctx.strokeStyle = 'rgba(139,150,171,0.08)';
+    ctx.lineWidth = 1;
+    for(var gx=0; gx<cw; gx+=cw/8){
+      ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,ch); ctx.stroke();
+    }
+
+    // glowing line
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for(var p=1;p<count;p++){ ctx.lineTo(points[p].x, points[p].y); }
+    ctx.strokeStyle = '#25a06d';
+    ctx.lineWidth = 2.4 * devicePixelRatio;
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(37,160,109,0.8)';
+    ctx.shadowBlur = 14 * devicePixelRatio;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // area fill under the line
+    if(count > 1){
+      ctx.lineTo(points[count-1].x, ch);
+      ctx.lineTo(points[0].x, ch);
+      ctx.closePath();
+      var grad = ctx.createLinearGradient(0,0,0,ch);
+      grad.addColorStop(0,'rgba(37,160,109,0.22)');
+      grad.addColorStop(1,'rgba(37,160,109,0)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+
+    // leading cursor dot
+    if(count < points.length){
+      var lead = points[count-1] || points[0];
+      ctx.beginPath();
+      ctx.fillStyle = '#d3ad4e';
+      ctx.shadowColor = 'rgba(211,173,78,0.9)';
+      ctx.shadowBlur = 10 * devicePixelRatio;
+      ctx.arc(lead.x, lead.y, 3.5*devicePixelRatio, 0, Math.PI*2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    if(frac < 1){ requestAnimationFrame(animateChart); }
+  }
+  requestAnimationFrame(animateChart);
+
+  /* -- auto-advance -- */
+  setTimeout(function(){ closeBoot(true); }, 3600);
+})();
+
+/* ---------------- LIVE CANDLESTICK MARKET BACKGROUND ---------------- */
+(function(){
+  var canvas = document.getElementById('market');
+  var ctx = canvas.getContext('2d');
+  var w, h, candles = [];
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var spacing = 34;
+  var lastClose = 0;
+  var scrollX = 0;
+
+  function resize(){
+    w = canvas.width = window.innerWidth * devicePixelRatio;
+    h = canvas.height = window.innerHeight * devicePixelRatio;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    buildCandles();
+  }
+
+  function buildCandles(){
+    candles = [];
+    var count = Math.ceil(w / (spacing*devicePixelRatio)) + 6;
+    var mid = h * 0.55;
+    lastClose = mid;
+    for(var i=0;i<count;i++){
+      candles.push(nextCandle());
+    }
+  }
+
+  function nextCandle(){
+    var open = lastClose;
+    var vol = h * (0.02 + Math.random()*0.05);
+    var close = open + (Math.random()-0.48) * vol * 2;
+    close = Math.max(h*0.15, Math.min(h*0.85, close));
+    var high = Math.max(open, close) + Math.random()*vol*0.6;
+    var low = Math.min(open, close) - Math.random()*vol*0.6;
+    lastClose = close;
+    return {open:open, close:close, high:high, low:low, up: close <= open};
+    // note: canvas y grows downward, so "close <= open" visually reads as price rising
+  }
+
+  var t0 = performance.now();
+  var speed = 14; // px/sec at CSS scale
+
+  function draw(now){
+    var dt = (now - t0)/1000; t0 = now;
+    scrollX += speed * dt * devicePixelRatio;
+
+    ctx.clearRect(0,0,w,h);
+
+    var cw = spacing * devicePixelRatio;
+    var bodyW = cw * 0.42;
+
+    for(var i=0;i<candles.length;i++){
+      var c = candles[i];
+      var x = i*cw - (scrollX % cw);
+      if(x < -cw || x > w+cw) continue;
+
+      var color = c.up ? 'rgba(37,160,109,0.95)' : 'rgba(193,88,79,0.9)';
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1.4*devicePixelRatio;
+
+      // wick
+      ctx.beginPath();
+      ctx.moveTo(x, c.high);
+      ctx.lineTo(x, c.low);
+      ctx.stroke();
+
+      // body
+      var top = Math.min(c.open, c.close);
+      var bh = Math.max(2*devicePixelRatio, Math.abs(c.close-c.open));
+      ctx.fillRect(x - bodyW/2, top, bodyW, bh);
+    }
+
+    // recycle candles off the left edge
+    if(scrollX > cw){
+      scrollX -= cw;
+      candles.shift();
+      candles.push(nextCandle());
+    }
+
+    if(!reduced) requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  if(reduced){
+    draw(performance.now());
+  } else {
+    requestAnimationFrame(draw);
+  }
+})();
+</script>
+
+</body>
+</html>
