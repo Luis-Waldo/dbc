@@ -496,8 +496,18 @@
   .holding:nth-child(1){animation-delay:0.5s;}
   .holding:nth-child(2){animation-delay:0.58s;}
   .holding:nth-child(3){animation-delay:0.66s;}
+  .holding:nth-child(4){animation-delay:0.74s;}
   .holding:active{transform:scale(0.98);}
   .holding:hover{border-color:var(--gold-dim);}
+
+  .holding-img{
+    display:block;
+    width:100%;
+    aspect-ratio:16/9;
+    object-fit:cover;
+    border-radius:7px;
+    margin-bottom:11px;
+  }
 
   .holding-top{
     display:flex;
@@ -535,6 +545,7 @@
   .holding:nth-child(1) .holding-bar-fill{animation-delay:0.7s; --w:88%;}
   .holding:nth-child(2) .holding-bar-fill{animation-delay:0.78s; --w:74%;}
   .holding:nth-child(3) .holding-bar-fill{animation-delay:0.86s; --w:81%;}
+  .holding:nth-child(4) .holding-bar-fill{animation-delay:0.94s; --w:78%;}
   @keyframes fillBar{to{width:var(--w);}}
 
   footer{
@@ -648,30 +659,43 @@
 
   <div class="section-title" id="portfolio">Portfolio</div>
   <div class="holdings">
-    <a class="holding" href="#" target="_blank" rel="noopener">
+    <a class="holding" href="https://github.com/Luis-Waldo/Marketing-Portfolio/tree/main/simternship-sem-campaign" target="_blank" rel="noopener">
+      <img class="holding-img" src="https://raw.githubusercontent.com/Luis-Waldo/Marketing-Portfolio/main/images/sim.jpg" alt="SEO/SEM Campaign Analytics preview" loading="lazy">
       <div class="holding-top">
-        <span class="holding-name">Case Study One</span>
-        <span class="holding-change">+ Impact</span>
+        <span class="holding-name">SEO/SEM Campaign Analytics</span>
+        <span class="holding-change">4.79 ROAS</span>
       </div>
-      <div class="holding-desc">One or two sentences on the project, the approach, and the result.</div>
+      <div class="holding-desc">Ranked #1 in cohort with $529K simulated revenue across a 10-round search and display simulation.</div>
       <div class="holding-bar"><div class="holding-bar-fill"></div></div>
     </a>
 
-    <a class="holding" href="#" target="_blank" rel="noopener">
+    <a class="holding" href="https://github.com/Luis-Waldo/Marketing-Portfolio/tree/main/hyper-heal-integrated-campaign" target="_blank" rel="noopener">
+      <img class="holding-img" src="https://raw.githubusercontent.com/Luis-Waldo/Marketing-Portfolio/main/images/hh.jpg" alt="Hyper Heal Integrated Campaign preview" loading="lazy">
       <div class="holding-top">
-        <span class="holding-name">Case Study Two</span>
-        <span class="holding-change">+ Impact</span>
+        <span class="holding-name">Hyper Heal Integrated Campaign</span>
+        <span class="holding-change">$1M Plan</span>
       </div>
-      <div class="holding-desc">One or two sentences on the project, the approach, and the result.</div>
+      <div class="holding-desc">Team capstone: omnichannel launch plan for a recovery wearable. I directed the 30-second video ad.</div>
       <div class="holding-bar"><div class="holding-bar-fill"></div></div>
     </a>
 
-    <a class="holding" href="#" target="_blank" rel="noopener">
+    <a class="holding" href="https://github.com/Luis-Waldo/Marketing-Portfolio/tree/main/thronephones-go-to-market" target="_blank" rel="noopener">
+      <img class="holding-img" src="https://raw.githubusercontent.com/Luis-Waldo/Marketing-Portfolio/main/images/tp.jpg" alt="ThronePhones Go-to-Market preview" loading="lazy">
       <div class="holding-top">
-        <span class="holding-name">Case Study Three</span>
-        <span class="holding-change">+ Impact</span>
+        <span class="holding-name">ThronePhones Go-to-Market</span>
+        <span class="holding-change">8 Personas</span>
       </div>
-      <div class="holding-desc">One or two sentences on the project, the approach, and the result.</div>
+      <div class="holding-desc">Concept launch for a true wireless lossless headphone: market gap, positioning, pricing and rollout.</div>
+      <div class="holding-bar"><div class="holding-bar-fill"></div></div>
+    </a>
+
+    <a class="holding" href="https://github.com/Luis-Waldo/Marketing-Portfolio/tree/main/piney-woods-retreat" target="_blank" rel="noopener">
+      <img class="holding-img" src="https://raw.githubusercontent.com/Luis-Waldo/Marketing-Portfolio/main/images/pw.jpg" alt="Piney Woods Retreat preview" loading="lazy">
+      <div class="holding-top">
+        <span class="holding-name">Piney Woods Retreat</span>
+        <span class="holding-change">$451K Proj.</span>
+      </div>
+      <div class="holding-desc">Feasibility and launch plan for a 10-unit tiny home glamping resort in Montgomery County, TX.</div>
       <div class="holding-bar"><div class="holding-bar-fill"></div></div>
     </a>
   </div>
